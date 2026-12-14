@@ -127,7 +127,8 @@ class KeyServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
                                put_text = "{reverse}{red}{bold}Server connection timed out. Exiting...{end}")
 
         def handle_error(self, request, client_address):
-                pass
+                # Called by socketserver from within the except block, so the traceback is available.
+                loggersrv.exception("Error while handling request from %s:%d" %(client_address[0], client_address[1]))
 
 
 class server_thread(threading.Thread):

@@ -162,28 +162,32 @@ could be detected as not genuine !{end}" %currentClientCount)
                 # Get a name for SkuId, AppId.        
                 kmsdb = kmsDB2Dict()
  
+                # Products missing from KmsDataBase.xml (e.g. newer releases) fall back to their UUID,
+                # so the request is still answered instead of failing with UnboundLocalError.
+                skuName, appName = None, None
                 appitems = kmsdb[2]
                 for appitem in appitems:
-                        kmsitems = appitem['KmsItems']
-                        for kmsitem in kmsitems:                                       
-                                skuitems = kmsitem['SkuItems']
-                                for skuitem in skuitems:
-                                        try:
-                                                if uuid.UUID(skuitem['Id']) == skuId:
-                                                        skuName = skuitem['DisplayName']
-                                                        break
-                                        except:
-                                                skuName = skuId
-                                                pretty_printer(log_obj = loggersrv.warning,
-                                                               put_text = "{reverse}{yellow}{bold}Can't find a name for this product !{end}")
-                                    
                         try:
-                                if uuid.UUID(appitem['Id']) == applicationId:
+                                if appName is None and uuid.UUID(appitem['Id']) == applicationId:
                                         appName = appitem['DisplayName']
-                        except:
-                                appName = applicationId
-                                pretty_printer(log_obj = loggersrv.warning,
-                                               put_text = "{reverse}{yellow}{bold}Can't find a name for this application group !{end}")
+                        except (KeyError, ValueError):
+                                pass
+                        for kmsitem in appitem['KmsItems']:
+                                for skuitem in kmsitem['SkuItems']:
+                                        try:
+                                                if skuName is None and uuid.UUID(skuitem['Id']) == skuId:
+                                                        skuName = skuitem['DisplayName']
+                                        except (KeyError, ValueError):
+                                                pass
+
+                if skuName is None:
+                        skuName = str(skuId)
+                        pretty_printer(log_obj = loggersrv.warning,
+                                       put_text = "{reverse}{yellow}{bold}Can't find a name for this product (%s) !{end}" %skuName)
+                if appName is None:
+                        appName = str(applicationId)
+                        pretty_printer(log_obj = loggersrv.warning,
+                                       put_text = "{reverse}{yellow}{bold}Can't find a name for this application group (%s) !{end}" %appName)
 
                 infoDict = {
                         "machineName" : kmsRequest.getMachineName(),
