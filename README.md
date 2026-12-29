@@ -19,6 +19,7 @@ _py-kms_ is a port of node-kms created by [cyrozap](http://forums.mydigitallife.
 	- Windows 8.1
 	- Windows 10 ( 1511 / 1607 / 1703 / 1709 / 1803 / 1809 )
     - Windows 10 ( 1903 / 1909 / 20H1 )
+	- Windows 11
 	- Windows Server 2008
 	- Windows Server 2008 R2
 	- Windows Server 2012
@@ -29,7 +30,10 @@ _py-kms_ is a port of node-kms created by [cyrozap](http://forums.mydigitallife.
 	- Microsoft Office 2013 ( Volume License )
 	- Microsoft Office 2016 ( Volume License )
 	- Microsoft Office 2019 ( Volume License )
-  - It's written in Python (tested with Python 3.6.9).
+	- Microsoft Office 2024 ( Volume License )
+  - It's written in Python 3 (tested with Python 3.6.9 and 3.12.3).
+  - Answers requests for products missing from `KmsDataBase.xml` too (e.g. Office 2024): a warning is logged and the product's UUID is shown instead of its name.
+  - Logs errors raised while handling a client request, including their traceback.
   - Supports execution by `Docker`, `systemd`, `Upstart` and many more...
   - Includes a GUI for simple managing.
   - Uses `sqlite` for persistent data storage.
