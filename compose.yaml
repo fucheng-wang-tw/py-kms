@@ -1,0 +1,28 @@
+services:
+  py-kms:
+    build:
+      context: .
+      dockerfile: docker/docker-py3-kms-local/Dockerfile
+    image: py-kms-local
+    init: true
+    restart: unless-stopped
+    ports:
+      # Override in .env, e.g. KMS_BIND=0.0.0.0 to serve the LAN.
+      - "${KMS_BIND:-127.0.0.1}:${KMS_PORT:-1688}:1688"
+    environment:
+      TZ: ${TZ:-UTC}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      # Look for the listening socket (0x0698 = 1688); connecting would log a warning each time.
+      test: ["CMD", "grep", "-qE", ":0698 [0-9A-F]+:0000 0A ", "/proc/net/tcp"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      start_interval: 1s
